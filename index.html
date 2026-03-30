@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOHN [Starlink Ruijie File]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/browser-image-compression/2.0.2/browser-image-compression.min.js"></script>
+    <style>
+        /* --- သင်ပေးထားသော မူလ CSS များ (လုံးဝမပြင်ပါ) --- */
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+            flex-direction: column;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 0;
+        }
+        body::before {
+            width: 300px; height: 300px;
+            top: -50px; left: -50px;
+        }
+        body::after {
+            width: 200px; height: 200px;
+            bottom: -50px; right: 100px;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(8.5px);
+            -webkit-backdrop-filter: blur(8.5px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            width: 380px;
+            z-index: 1;
+            transition: transform 0.3s ease;
+            margin-bottom: 50px;
+        }
+
+        .login-container:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="url"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            box-sizing: border-box;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        select option { background: #764ba2; }
+
+        ::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        button.login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 75, 43, 0.3);
+            margin-top: 10px;
+        }
+
+        button.login-btn:hover {
+            background: linear-gradient(45deg, #ff4b2b, #ff416c);
+            transform: scale(1.02);
+        }
+        
+        .gallery-container {
+            display: none;
+            grid-template-columns: 1fr; 
+            gap: 25px;
+            width: 100%;
+            max-width: 450px;
+            z-index: 1;
+            margin-top: 10px;
+            padding-bottom: 100px;
+        }
+
+        .photo-card {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .photo-card:hover {
+            transform: scale(1.03);
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-group {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-free { background: linear-gradient(45deg, #11998e, #38ef7d); }
+        .btn-monthly { background: linear-gradient(45deg, #4facfe, #00f2fe); }
+        .btn-extra { background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%); }
+
+        #adminManager {
+            display: none;
+            width: 100%;
+            max-width: 500px;
+            z-index: 2;
+            padding-bottom: 120px;
+        }
+
+        .admin-card {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .admin-field-group {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .btn-editor-item {
+            border-left: 4px solid #ff416c;
+            margin-bottom: 10px;
+            padding-left: 10px;
+        }
+
+        .save-btn {
+            background: linear-gradient(45deg, #00dbde, #fc00ff);
+            border: none; color: white; padding: 15px; border-radius: 12px;
+            cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px;
+        }
+
+        .delete-btn { background: #ff4b2b; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 10px; }
+        
+        .remove-sub-btn { position: absolute; right: 10px; top: 10px; color: #ff4b2b; cursor: pointer; background: none; border: none; font-size: 18px; }
+
+        .brand-header { text-align: center; margin-bottom: 25px; z-index: 10; }
+        .brand-header img { width: 120px; height: 120px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.4); margin-bottom: 15px; }
+        .brand-header h1 { color: white; font-size: 24px; margin: 0; }
+
+        .logout-btn-top { display: none; position: fixed; top: 20px; right: 20px; z-index: 2000; background: rgba(255, 75, 43, 0.8); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 8px 15px; border-radius: 8px; cursor: pointer; align-items: center; gap: 8px; }
+
+        .bottom-navbar { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); justify-content: space-around; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.2); z-index: 1000; }
+        .nav-item { color: white; text-decoration: none; display: flex; flex-direction: column; align-items: center; font-size: 12px; opacity: 0.8; cursor: pointer; background: none; border: none; }
+        .nav-item i { font-size: 20px; margin-bottom: 4px; }
+
+        #adminModal { display: none; width: 100%; max-width: 400px; z-index: 1; flex-direction: column; align-items: center; margin-bottom: 100px; }
+        .admin-page-content { background: rgba(255, 255, 255, 0.15); padding: 30px; border-radius: 16px; backdrop-filter: blur(8.5px); border: 1px solid rgba(255, 255, 255, 0.18); width: 100%; text-align: center; }
+        .tg-link { display: flex; align-items: center; justify-content: center; gap: 12px; background: rgba(0, 136, 204, 0.2); color: white; text-decoration: none; padding: 15px; border-radius: 10px; margin-bottom: 12px; transition: 0.3s; border: 1px solid rgba(255,255,255,0.1); }
+
+        @media (max-width: 600px) { .gallery-container, #adminManager { width: 90%; } .login-container, #adminModal { width: 95%; } }
+    </style>
+</head>
+<body>
+
+    <button class="logout-btn-top" id="logoutBtn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> ထွက်ရန်
+    </button>
+
+    <div class="brand-header" id="brandHeader">
+        <img src="https://i.postimg.cc/904s3dv0/1774709948736.png" alt="Website Logo">
+        <h1>JOHN [Starlink Ruijie File]</h1>
+    </div>
+
+    <div class="login-container" id="loginBox">
+        <h2 id="loginTitle">အကောင့်ဝင်ရန်</h2>
+        <form id="loginForm">
+            <div class="input-group">
+                <label>အသုံးပြုသူအမည် (Username)</label>
+                <input type="text" id="username" placeholder="Username တစ်ခုခုထည့်ပါ" required>
+            </div>
+            <div class="input-group">
+                <label>လျှို့ဝှက်နံပါတ် (Password)</label>
+                <input type="password" id="password" placeholder="Password တစ်ခုခုထည့်ပါ" required>
+            </div>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+    </div>
+
+    <div class="gallery-container" id="gallery"></div>
+
+    <div id="adminManager">
+        <h2 style="text-align: center; color: white; margin-bottom: 25px;">Admin Control Panel</h2>
+        <button onclick="addNewItem()" style="background:white; color:#764ba2; border:none; padding:15px; border-radius:12px; width:100%; font-weight:bold; cursor:pointer; margin-bottom:20px;">
+            <i class="fas fa-plus-circle"></i> Item Card အသစ်ထည့်မည်
+        </button>
+        <div id="editorForms"></div>
+    </div>
+
+    <div id="adminModal">
+        <div class="admin-page-content">
+            <h3 style="color:white; margin-bottom: 20px;">Admin များသို့ ဆက်သွယ်ရန်</h3>
+            <a href="https://t.me/starlinkvpnfile" target="_blank" class="tg-link"><i class="fab fa-telegram"></i> <span>Telegram Channel</span></a>
+            <a href="https://t.me/+z_uReDQ5AnBlOWE1" target="_blank" class="tg-link"><i class="fab fa-telegram"></i> <span>Telegram Group</span></a>
+            <a href="https://t.me/MrJOHN2006" target="_blank" class="tg-link"><i class="fab fa-telegram-plane"></i> <span>Admin (@MrJOHN2006)</span></a>
+        </div>
+    </div>
+
+    <nav class="bottom-navbar" id="bottomNav">
+        <button class="nav-item" id="navHome" onclick="goHome()"><i class="fas fa-home"></i><span>ပင်မ</span></button>
+        <button class="nav-item" id="navContact" onclick="openContact()"><i class="fas fa-headset"></i><span>ဆက်သွယ်ရန်</span></button>
+        <button class="nav-item" id="navAdminTools" onclick="openAdminSettings()" style="display: none;"><i class="fas fa-tools"></i><span>Update Panel</span></button>
+    </nav>
+
+    <script>
+        const firebaseConfig = {
+            databaseURL: "https://mgzandiamondsshop-default-rtdb.firebaseio.com/",
+            storageBucket: "mgzandiamondsshop-default-rtdb.appspot.com" 
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const storage = firebase.storage();
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            if (user === "JOHNKO Starlink Ruijie Code free file" && pass === "441323385") {
+                showView('admin'); loadData();
+            } else {
+                showView('user'); loadData();
+            }
+        });
+
+        function showView(view) {
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'flex';
+            document.getElementById('bottomNav').style.display = 'flex';
+            if(view === 'admin') {
+                document.getElementById('adminManager').style.display = 'block';
+                document.getElementById('navAdminTools').style.display = 'flex';
+                document.getElementById('navHome').style.display = 'none';
+                document.getElementById('navContact').style.display = 'none';
+            } else {
+                document.getElementById('gallery').style.display = 'grid';
+            }
+        }
+
+        function logout() { location.reload(); }
+        function goHome() { document.getElementById('gallery').style.display = 'grid'; document.getElementById('adminModal').style.display = 'none'; document.getElementById('adminManager').style.display = 'none'; }
+        function openContact() { document.getElementById('gallery').style.display = 'none'; document.getElementById('adminModal').style.display = 'flex'; document.getElementById('adminManager').style.display = 'none'; }
+        function openAdminSettings() { document.getElementById('gallery').style.display = 'none'; document.getElementById('adminModal').style.display = 'none'; document.getElementById('adminManager').style.display = 'block'; }
+
+        function loadData() {
+            database.ref('websiteData').on('value', (snapshot) => {
+                const data = snapshot.val();
+                const gallery = document.getElementById('gallery');
+                const editorForms = document.getElementById('editorForms');
+                gallery.innerHTML = ''; editorForms.innerHTML = '';
+
+                if (data) {
+                    Object.keys(data).forEach((key) => {
+                        const item = data[key];
+                        const buttons = item.buttons || [];
+                        
+                        let buttonsHtml = '';
+                        buttons.forEach(btn => {
+                            // Default icon is link if not set
+                            const iconClass = btn.icon || 'fas fa-link';
+                            buttonsHtml += `<a href="${btn.link}" target="_blank" class="action-btn ${btn.style}"><i class="${iconClass}"></i> ${btn.name}</a>`;
+                        });
+
+                        gallery.innerHTML += `
+                            <div class="photo-card">
+                                <img src="${item.img || 'https://via.placeholder.com/300'}">
+                                <div class="btn-group">${buttonsHtml}</div>
+                            </div>
+                        `;
+
+                        // Admin Editor
+                        let btnEditorHtml = '';
+                        buttons.forEach((btn, idx) => {
+                            btnEditorHtml += `
+                                <div class="btn-editor-item">
+                                    <button class="remove-sub-btn" onclick="removeButton('${key}', ${idx})"><i class="fas fa-times-circle"></i></button>
+                                    <input type="text" placeholder="Button Name" value="${btn.name}" onchange="updateBtnData('${key}', ${idx}, 'name', this.value)">
+                                    
+                                    <select onchange="updateBtnData('${key}', ${idx}, 'icon', this.value)" style="margin-top:5px;">
+                                        <option value="fas fa-link" ${btn.icon==='fas fa-link'?'selected':''}>🔗 Link Icon</option>
+                                        <option value="fas fa-download" ${btn.icon==='fas fa-download'?'selected':''}>📥 Download Icon</option>
+                                        <option value="fab fa-telegram" ${btn.icon==='fab fa-telegram'?'selected':''}>✈️ Telegram Icon</option>
+                                        <option value="fas fa-file-alt" ${btn.icon==='fas fa-file-alt'?'selected':''}>📄 File Icon</option>
+                                        <option value="fas fa-users" ${btn.icon==='fas fa-users'?'selected':''}>👥 Group Icon</option>
+                                        <option value="fas fa-shopping-cart" ${btn.icon==='fas fa-shopping-cart'?'selected':''}>🛒 Buy/Shop Icon</option>
+                                        <option value="fas fa-gift" ${btn.icon==='fas fa-gift'?'selected':''}>🎁 Free Icon</option>
+                                        <option value="fas fa-shield-alt" ${btn.icon==='fas fa-shield-alt'?'selected':''}>🛡️ Admin Icon</option>
+                                        <option value="fas fa-play" ${btn.icon==='fas fa-play'?'selected':''}>▶️ Play Icon</option>
+                                    </select>
+
+                                    <input type="url" placeholder="Button Link" value="${btn.link}" onchange="updateBtnData('${key}', ${idx}, 'link', this.value)" style="margin-top:5px;">
+                                    
+                                    <select onchange="updateBtnData('${key}', ${idx}, 'style', this.value)" style="margin-top:5px;">
+                                        <option value="btn-free" ${btn.style==='btn-free'?'selected':''}>Green Style</option>
+                                        <option value="btn-monthly" ${btn.style==='btn-monthly'?'selected':''}>Blue Style</option>
+                                        <option value="btn-extra" ${btn.style==='btn-extra'?'selected':''}>Pink Style</option>
+                                    </select>
+                                </div>
+                            `;
+                        });
+
+                        editorForms.innerHTML += `
+                            <div class="admin-card">
+                                <div class="admin-field-group">
+                                    <label>Photo URL / Upload</label>
+                                    <input type="url" id="url_${key}" value="${item.img || ''}" placeholder="Image URL">
+                                    <input type="file" id="file_${key}" accept="image/*" style="margin-top:10px;">
+                                </div>
+                                <div class="admin-field-group">
+                                    <label>Buttons Management (Choose Icon per Button)</label>
+                                    <div id="btns_${key}">${btnEditorHtml}</div>
+                                    <button onclick="addButton('${key}')" style="background:#38ef7d; border:none; color:white; padding:8px; border-radius:5px; cursor:pointer; width:100%; margin-top:10px;">+ Add Button</button>
+                                </div>
+                                <button class="save-btn" onclick="uploadAndSave('${key}')">Update Card</button>
+                                <button class="delete-btn" onclick="deleteItem('${key}')">Delete Item</button>
+                            </div>
+                        `;
+                    });
+                }
+            });
+        }
+
+        function addNewItem() {
+            const newKey = 'card' + Date.now();
+            database.ref('websiteData/' + newKey).set({
+                img: "https://via.placeholder.com/300",
+                buttons: [{ name: "Download", link: "#", style: "btn-free", icon: "fas fa-download" }]
+            });
+        }
+
+        function addButton(key) {
+            database.ref(`websiteData/${key}/buttons`).once('value', s => {
+                const current = s.val() || [];
+                current.push({ name: "New Button", link: "#", style: "btn-monthly", icon: "fas fa-link" });
+                database.ref(`websiteData/${key}/buttons`).set(current);
+            });
+        }
+
+        function removeButton(key, idx) {
+            database.ref(`websiteData/${key}/buttons`).once('value', s => {
+                const current = s.val() || [];
+                current.splice(idx, 1);
+                database.ref(`websiteData/${key}/buttons`).set(current);
+            });
+        }
+
+        function updateBtnData(key, idx, field, val) {
+            database.ref(`websiteData/${key}/buttons/${idx}/${field}`).set(val);
+        }
+
+        async function uploadAndSave(key) {
+            const file = document.getElementById('file_'+key).files[0];
+            let imageUrl = document.getElementById('url_'+key).value;
+
+            if (file) {
+                try {
+                    const compressed = await imageCompression(file, { maxSizeMB: 0.2, maxWidthOrHeight: 800 });
+                    const snap = await storage.ref(`photos/${key}`).put(compressed);
+                    imageUrl = await snap.ref.getDownloadURL();
+                } catch (e) { alert("Upload error!"); return; }
+            }
+            database.ref('websiteData/' + key).update({ img: imageUrl }).then(() => alert("Saved!"));
+        }
+
+        function deleteItem(key) { if(confirm("Delete this card?")) database.ref('websiteData/' + key).remove(); }
+    </script>
+</body>
+</html>
